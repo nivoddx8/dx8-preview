@@ -1,0 +1,29 @@
+{
+  "name": "DX8",
+  "short_name": "DX8",
+  "description": "AI and automation for Australian businesses.",
+  "start_url": "/dx8-preview/",
+  "scope": "/dx8-preview/",
+  "display": "standalone",
+  "background_color": "#03060d",
+  "theme_color": "#03060d",
+  "lang": "en-AU",
+  "icons": [
+    {
+      "src": "/dx8-preview/assets/brand/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/dx8-preview/assets/brand/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/dx8-preview/assets/brand/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
