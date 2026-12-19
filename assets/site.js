@@ -14,6 +14,14 @@
     mark();
   }
 
+  // Sticky mobile bar stays off the first screen so hero CTAs are not duplicated.
+  const mobileBar = d.querySelector('.mobile-bar');
+  if (mobileBar) {
+    const syncBar = () => mobileBar.classList.toggle('is-on', scrollY >= 450);
+    addEventListener('scroll', syncBar, {passive: true});
+    syncBar();
+  }
+
   // Mobile menu: Escape and link taps close it.
   const menu = d.querySelector('details.menu');
   if (menu) {
@@ -41,29 +49,34 @@
   }, {threshold: 0.35});
   $$('.visual.play').forEach(el => loops.observe(el));
 
-  // Answer-key illustration: rows flip to a checked state, exceptions go to a person.
+  // Answer-key illustration: tabs swap example rows. No pass rate is claimed.
   const keyPanel = d.querySelector('[data-answer-key]');
   if (keyPanel) {
-    const rows = $$('[data-key-row]', keyPanel);
-    const outcomes = ['Checked', 'Checked', 'Sent to a person', 'Checked', 'Sent to a person'];
-    const run = () => {
-      rows.forEach((row, i) => {
+    const sets = {
+      gst: [['Stationery purchase', 'Checked'], ['Fuel purchase', 'Checked'], ['Unclear transfer', 'Sent to a person'], ['Known supplier', 'Checked'], ['Missing amount', 'Sent to a person']],
+      call: [['Missed call logged', 'Checked'], ['Approved answer found', 'Checked'], ['Unknown question', 'Sent to a person'], ['Details collected', 'Checked'], ['Summary to the team', 'Checked']],
+      docs: [['Email received', 'Checked'], ['Name and job found', 'Checked'], ['Amount missing', 'Sent to a person'], ['Record drafted', 'Checked'], ['Needs a person', 'Sent to a person']],
+    };
+    const list = keyPanel.querySelector('[data-key-rows]');
+    const paint = key => {
+      const rows = sets[key] || sets.gst;
+      list.innerHTML = rows.map((row, i) => `<li data-key-row><span class="mono-label">0${i + 1} / 05</span><b>${row[0]}</b><span class="key-state">Waiting</span></li>`).join('');
+      $$('[data-key-row]', list).forEach((row, i) => {
         const state = row.querySelector('.key-state');
-        row.classList.remove('pass', 'hold');
-        if (state) state.textContent = 'Waiting';
-        if (still) {
-          row.classList.add(outcomes[i] === 'Checked' ? 'pass' : 'hold');
-          if (state) state.textContent = outcomes[i];
-          return;
-        }
-        setTimeout(() => {
-          row.classList.add(outcomes[i] === 'Checked' ? 'pass' : 'hold');
-          if (state) state.textContent = outcomes[i];
-        }, 420 * (i + 1));
+        const apply = () => {
+          row.classList.add(rows[i][1] === 'Checked' ? 'pass' : 'hold');
+          if (state) state.textContent = rows[i][1];
+        };
+        if (still) apply();
+        else setTimeout(apply, 380 * (i + 1));
       });
     };
-    io(e => { if (e.isIntersecting) run(); }, {threshold: 0.35}).observe(keyPanel);
-    if (still) run();
+    $$('[data-key-tab]', keyPanel).forEach(btn => btn.addEventListener('click', () => {
+      $$('[data-key-tab]', keyPanel).forEach(b => b.classList.toggle('on', b === btn));
+      paint(btn.dataset.keyTab);
+    }));
+    io(e => { if (e.isIntersecting) paint('gst'); }, {threshold: 0.3}).observe(keyPanel);
+    if (still) paint('gst');
   }
 
   // Pause endless animations (loop signal, marquee) when their section is off screen.
