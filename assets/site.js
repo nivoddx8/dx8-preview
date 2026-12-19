@@ -17,7 +17,11 @@
   // Sticky mobile bar stays off the first screen so hero CTAs are not duplicated.
   const mobileBar = d.querySelector('.mobile-bar');
   if (mobileBar) {
-    const syncBar = () => mobileBar.classList.toggle('is-on', scrollY >= 450);
+    const stage = d.querySelector('[data-hero-stage]');
+    const syncBar = () => {
+      const pastHero = stage ? scrollY >= stage.offsetTop + stage.offsetHeight - innerHeight : scrollY >= 450;
+      mobileBar.classList.toggle('is-on', pastHero);
+    };
     addEventListener('scroll', syncBar, {passive: true});
     syncBar();
   }
@@ -53,18 +57,18 @@
   const keyPanel = d.querySelector('[data-answer-key]');
   if (keyPanel) {
     const sets = {
-      gst: [['Stationery purchase', 'Checked'], ['Fuel purchase', 'Checked'], ['Unclear transfer', 'Sent to a person'], ['Known supplier', 'Checked'], ['Missing amount', 'Sent to a person']],
-      call: [['Missed call logged', 'Checked'], ['Approved answer found', 'Checked'], ['Unknown question', 'Sent to a person'], ['Details collected', 'Checked'], ['Summary to the team', 'Checked']],
-      docs: [['Email received', 'Checked'], ['Name and job found', 'Checked'], ['Amount missing', 'Sent to a person'], ['Record drafted', 'Checked'], ['Needs a person', 'Sent to a person']],
+      gst: [['Stationery purchase', 'PASS'], ['Fuel purchase', 'PASS'], ['Unclear transfer', 'HUMAN REVIEW'], ['Known supplier', 'PASS'], ['Missing amount', 'HUMAN REVIEW']],
+      call: [['Missed call logged', 'PASS'], ['Approved answer found', 'PASS'], ['Unknown question', 'HUMAN REVIEW'], ['Details collected', 'PASS'], ['Summary to the team', 'PASS']],
+      docs: [['Email received', 'PASS'], ['Name and job found', 'PASS'], ['Amount missing', 'HUMAN REVIEW'], ['Record drafted', 'PASS'], ['Needs a person', 'HUMAN REVIEW']],
     };
     const list = keyPanel.querySelector('[data-key-rows]');
     const paint = key => {
       const rows = sets[key] || sets.gst;
-      list.innerHTML = rows.map((row, i) => `<li data-key-row><span class="mono-label">0${i + 1} / 05</span><b>${row[0]}</b><span class="key-state">Waiting</span></li>`).join('');
+      list.innerHTML = rows.map((row, i) => `<li data-key-row><span class="mono-label">0${i + 1}</span><b>${row[0]}</b><span class="key-state">Waiting</span></li>`).join('');
       $$('[data-key-row]', list).forEach((row, i) => {
         const state = row.querySelector('.key-state');
         const apply = () => {
-          row.classList.add(rows[i][1] === 'Checked' ? 'pass' : 'hold');
+          row.classList.add(rows[i][1] === 'PASS' ? 'pass' : 'hold');
           if (state) state.textContent = rows[i][1];
         };
         if (still) apply();
@@ -82,6 +86,21 @@
   // Pause endless animations (loop signal, marquee) when their section is off screen.
   const pauser = io(e => e.target.classList.toggle('paused', !e.isIntersecting));
   $$('.hero, .cta, .marquee').forEach(el => pauser.observe(el));
+
+  // Missed-call phone: tap a step to advance the text-back illustration.
+  const phoneDemo = d.querySelector('[data-phone-demo]');
+  if (phoneDemo) {
+    const paintPhone = n => {
+      $$('[data-phone-at]', phoneDemo).forEach(el => el.classList.toggle('on', +el.dataset.phoneAt <= n));
+      $$('[data-phone-step]', phoneDemo).forEach(btn => btn.classList.toggle('on', +btn.dataset.phoneStep === n));
+    };
+    paintPhone(1);
+    $$('[data-phone-step]', phoneDemo).forEach(btn => btn.addEventListener('click', () => paintPhone(+btn.dataset.phoneStep)));
+    phoneDemo.querySelector('.phone')?.addEventListener('click', () => {
+      const on = phoneDemo.querySelector('[data-phone-step].on');
+      paintPhone(Math.min(3, +(on?.dataset.phoneStep || 1) + 1));
+    });
+  }
 
   // Pinned demo: the caption nearest the middle of the screen sets how far the conversation has run.
   const demo = d.querySelector('[data-demo]');

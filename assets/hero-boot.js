@@ -13,7 +13,7 @@
       await load('/dx8-preview/assets/vendor/gsap.min.js');
       await load('/dx8-preview/assets/vendor/ScrollTrigger.min.js');
       await load('/dx8-preview/assets/vendor/lenis.min.js');
-      await import('/dx8-preview/assets/hero3d.js?v=20261219k');
+      await import('/dx8-preview/assets/hero3d.js?v=20261219n');
     } catch (err) {
       console.error(err);
     }

@@ -1,12 +1,67 @@
-// DX8 homepage: studio-lit architectural 8. People and systems lock, verify, then tilt into infinity.
+// DX8 homepage: the DataXLR8 diamond-ribbon 8, walked facet by facet.
 import * as THREE from './vendor/three.module.min.js';
 
 const canvas = document.querySelector('[data-field]');
 const stage = document.querySelector('[data-hero-stage]');
 const copy = document.querySelector('[data-hero-copy]');
+const STEPS = [
+  ['01', 'Clarity', 'One real bottleneck first, never a 60-page strategy deck.'],
+  ['02', 'Your Tools', 'Built inside the software your team already uses.'],
+  ['03', 'Speed', 'First working system in days, not quarters.'],
+  ['04', 'Proof', 'Tested against your own real work and answer key.'],
+  ['05', 'Control', 'Clean work runs automatically; edge cases pause for a person.'],
+  ['06', 'Ownership', 'Your code, your data, your cloud. Zero lock-in.'],
+  ['07', 'Honesty', 'Fixed scope, plain pricing, real engineers in Sydney.'],
+  ['08', 'Compounding', 'Every workflow frees your team for higher-value work.'],
+];
+
 if (canvas && stage) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true});
   else start();
+}
+
+function sampleRibbon() {
+  const pts = [];
+  const push = (x, y) => pts.push(new THREE.Vector3(x, -y, 0));
+  const line = (x0, y0, x1, y1, n = 8) => {
+    for (let i = 1; i <= n; i++) {
+      const t = i / n;
+      push(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+    }
+  };
+  const quad = (x0, y0, x1, y1, x2, y2, n = 14) => {
+    for (let i = 1; i <= n; i++) {
+      const t = i / n;
+      const u = 1 - t;
+      push(u * u * x0 + 2 * u * t * x1 + t * t * x2, u * u * y0 + 2 * u * t * y1 + t * t * y2);
+    }
+  };
+  push(66, 45);
+  line(66, 45, 74, 37);
+  quad(74, 37, 80, 31, 74, 25);
+  line(74, 25, 57, 8);
+  quad(57, 8, 51, 2, 45, 8);
+  line(45, 8, 28, 25);
+  quad(28, 25, 22, 31, 28, 37);
+  line(28, 37, 74, 75);
+  quad(74, 75, 80, 81, 74, 87);
+  line(74, 87, 57, 104);
+  quad(57, 104, 51, 110, 45, 104);
+  line(45, 104, 28, 87);
+  quad(28, 87, 22, 81, 28, 75);
+  line(28, 75, 36, 67);
+  const box = new THREE.Box3().setFromPoints(pts);
+  const centre = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  const scale = 4.15 / Math.max(size.x, size.y);
+  pts.forEach(p => p.sub(centre).multiplyScalar(scale));
+  // Give the ribbon a shallow studio depth so the facets read as machined metal.
+  pts.forEach((p, i) => { p.z = Math.sin((i / (pts.length - 1)) * Math.PI * 2) * 0.16; });
+  return pts;
+}
+
+function curveFrom(points) {
+  return new THREE.CatmullRomCurve3(points, false, 'centripetal', 0.15);
 }
 
 function start() {
@@ -45,102 +100,66 @@ function start() {
   renderer.setClearColor(0x07090f, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.2;
+  renderer.toneMappingExposure = 1.12;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x07090f, 12, 28);
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 80);
+  scene.fog = new THREE.Fog(0x07090f, 11, 26);
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
-  envScene.add(new THREE.HemisphereLight(0xf7f4ee, 0x152033, 1.15));
-  envScene.add(new THREE.Mesh(new THREE.SphereGeometry(9, 16, 16), new THREE.MeshBasicMaterial({color: 0xe7eef8, side: THREE.BackSide})));
-  const softL = new THREE.Mesh(new THREE.BoxGeometry(3.4, 4.6, 0.2), new THREE.MeshBasicMaterial({color: 0xffffff}));
-  softL.position.set(-4.4, 2.4, 3.2);
+  envScene.add(new THREE.HemisphereLight(0xf4f1ea, 0x121826, 1.05));
+  envScene.add(new THREE.Mesh(new THREE.SphereGeometry(9, 16, 16), new THREE.MeshBasicMaterial({color: 0xdfe7f2, side: THREE.BackSide})));
+  const softL = new THREE.Mesh(new THREE.BoxGeometry(3.6, 4.8, 0.2), new THREE.MeshBasicMaterial({color: 0xffffff}));
+  softL.position.set(-4.2, 2.6, 3.4);
   envScene.add(softL);
-  const softR = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.4, 0.2), new THREE.MeshBasicMaterial({color: 0xb7f0dc}));
-  softR.position.set(4.6, 1.1, -2.2);
+  const softR = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.2, 0.2), new THREE.MeshBasicMaterial({color: 0x9eb6ff}));
+  softR.position.set(4.4, 0.8, -2.4);
   envScene.add(softR);
   scene.environment = pmrem.fromScene(envScene, 0.04).texture;
 
-  scene.add(new THREE.AmbientLight(0x8ea0b8, 0.18));
-  const key = new THREE.DirectionalLight(0xd5deee, 1.35);
-  key.position.set(2.4, 4.2, 3.2);
+  scene.add(new THREE.AmbientLight(0x8ea0b8, 0.16));
+  const key = new THREE.DirectionalLight(0xe7eef8, 1.45);
+  key.position.set(2.6, 4.4, 3.4);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x3b82f6, 3.4);
-  rim.position.set(-4.6, 1.2, 2.4);
+  const rim = new THREE.DirectionalLight(0x2455f5, 3.2);
+  rim.position.set(-4.8, 1.1, 2.2);
   scene.add(rim);
-  const fill = new THREE.DirectionalLight(0xe5c27a, 2.6);
-  fill.position.set(4.2, -1.6, 2.2);
+  const fill = new THREE.DirectionalLight(0xe5c27a, 2.2);
+  fill.position.set(4.1, -1.8, 2.4);
   scene.add(fill);
 
-  const titanium = new THREE.MeshStandardMaterial({color: 0x1e2636, metalness: 0.92, roughness: 0.2, envMapIntensity: 1.8});
-  const obsidian = new THREE.MeshStandardMaterial({color: 0x171c24, metalness: 0.82, roughness: 0.26, envMapIntensity: 1.15});
-  const glass = new THREE.MeshPhysicalMaterial({color: 0x3d6bff, metalness: 0.04, roughness: 0.06, transmission: 0.78, thickness: 0.55, transparent: true, opacity: 0.9, envMapIntensity: 1.5});
-  const gold = new THREE.MeshStandardMaterial({color: 0xe6c57a, metalness: 0.9, roughness: 0.18, envMapIntensity: 1.25, emissive: 0x3a2a08, emissiveIntensity: 0.15});
-  const sapphire = new THREE.MeshStandardMaterial({color: 0x2455f5, metalness: 0.35, roughness: 0.16, emissive: 0x163a9a, emissiveIntensity: 0.55});
-  const mint = new THREE.MeshStandardMaterial({color: 0xa9e8d3, metalness: 0.28, roughness: 0.2, emissive: 0x1d5a46, emissiveIntensity: 0.35});
+  const metal = new THREE.MeshStandardMaterial({color: 0x1e2636, metalness: 0.92, roughness: 0.2, envMapIntensity: 1.8});
+  const glass = new THREE.MeshPhysicalMaterial({color: 0x2455f5, metalness: 0.05, roughness: 0.08, transmission: 0.55, thickness: 0.4, transparent: true, opacity: 0.92, emissive: 0x163a9a, emissiveIntensity: 0.35, envMapIntensity: 1.4});
+  const gold = new THREE.MeshStandardMaterial({color: 0xe5c27a, metalness: 0.88, roughness: 0.18, emissive: 0x6a4e16, emissiveIntensity: 0.2, envMapIntensity: 1.3});
 
-  const makeChamber = () => {
-    const g = new THREE.Group();
-    const shell = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.28, 22, 80), titanium);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(1.28, 0.028, 10, 72), obsidian);
-    const inlay = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.05, 12, 64), glass);
-    const cad = new THREE.Mesh(new THREE.TorusGeometry(1.34, 0.01, 8, 64), new THREE.MeshBasicMaterial({color: 0x8ea4c4, transparent: true, opacity: 0.4}));
-    g.add(shell, rim, inlay, cad);
-    return g;
-  };
-
+  const samples = sampleRibbon();
   const figure = new THREE.Group();
-  const upper = makeChamber();
-  const lower = makeChamber();
-  const nexus = new THREE.Group();
-  const prism = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), sapphire);
-  const gate = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.035, 12, 48), gold);
-  const reticle = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.012, 8, 48), new THREE.MeshBasicMaterial({color: 0xa9e8d3, transparent: true, opacity: 0.2}));
-  nexus.add(prism, gate, reticle);
-  figure.add(upper, lower, nexus);
+  const segments = [];
+  const per = Math.floor((samples.length - 1) / 8);
+  for (let s = 0; s < 8; s++) {
+    const slice = samples.slice(s * per, s === 7 ? samples.length : (s + 1) * per + 1);
+    const curve = curveFrom(slice);
+    const body = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.145, 14, false), metal.clone());
+    const core = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.042, 10, false), glass.clone());
+    const edge = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.158, 10, false), gold.clone());
+    edge.material.transparent = true;
+    edge.material.opacity = 0;
+    const group = new THREE.Group();
+    group.add(body, core, edge);
+    figure.add(group);
+    segments.push({group, body, core, edge, curve});
+  }
+  const pulse = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), new THREE.MeshStandardMaterial({color: 0xe5c27a, emissive: 0xe5c27a, emissiveIntensity: 1.4, metalness: 0.4, roughness: 0.2}));
+  figure.add(pulse);
   scene.add(figure);
 
-  const pathPoint = (t, out = new THREE.Vector3()) => {
-    const s = Math.sin(t);
-    const c = Math.cos(t);
-    const d = 1 + s * s;
-    // Vertical 8: people above, systems below, crossing at the nexus.
-    return out.set((1.05 * s * c) / d * 1.15, (1.05 * c) / d * 1.55, 0);
-  };
-
-  const shards = [];
-  for (let i = 0; i < 10; i++) {
-    const shard = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.04), i % 2 ? gold : sapphire);
-    scene.add(shard);
-    shards.push(shard);
-  }
-
-  const pulses = [];
-  for (let i = 0; i < 5; i++) {
-    const pulse = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), mint.clone());
-    scene.add(pulse);
-    pulses.push(pulse);
-  }
-
-  const grid = new THREE.GridHelper(16, 22, 0x3a4d6c, 0x141b28);
-  grid.position.y = -2.55;
-  scene.add(grid);
-
+  const fullCurve = curveFrom(samples);
   const state = {progress: 0, mx: 0, my: 0, visible: true};
   const hud = stage.querySelector('.hero-hud');
   const hudStage = stage.querySelector('[data-hud-stage]');
-  const hudOffset = stage.querySelector('[data-hud-offset]');
+  const dots = [...stage.querySelectorAll('[data-hud-dot]')];
   const chapters = [...stage.querySelectorAll('[data-chapter]')];
-  const tmp = new THREE.Vector3();
-
-  const place = () => {
-    const m = mobile();
-    figure.position.set(0, m ? 0.08 : 0.02, 0);
-    figure.scale.setScalar(m ? 0.62 : 0.74);
-    grid.position.y = m ? -2.35 : -2.2;
-  };
 
   const size = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -150,7 +169,6 @@ function start() {
     renderer.setSize(w, h, false);
     camera.aspect = w / Math.max(1, h);
     camera.updateProjectionMatrix();
-    place();
   };
   size();
   addEventListener('resize', size, {passive: true});
@@ -158,11 +176,11 @@ function start() {
   const fadeCopy = () => {
     if (!copy) return;
     const startPx = innerHeight * 0.04;
-    const endPx = innerHeight * 0.22;
+    const endPx = innerHeight * 0.2;
     const p = Math.max(0, Math.min(1, (scrollY - startPx) / Math.max(1, endPx - startPx)));
     copy.style.opacity = String(1 - p);
     copy.style.transform = `translateY(${(-64 * p).toFixed(1)}px)`;
-    if (hud) hud.style.opacity = p >= 1 ? '1' : '0';
+    if (hud) hud.style.opacity = p >= 0.35 ? '1' : '0';
   };
   addEventListener('scroll', fadeCopy, {passive: true});
   fadeCopy();
@@ -205,65 +223,41 @@ function start() {
   const tick = () => {
     const t = clock.getElapsedTime();
     const p = state.progress;
-    const separate = p < 0.25 ? 1 : p < 0.5 ? 1 - ease((p - 0.25) / 0.25) : 0;
-    const gap = 1.2 * separate;
-    upper.position.set(0, 1.05 + gap * 0.5, 0);
-    lower.position.set(0, -1.05 - gap * 0.5, 0);
+    const active = Math.min(7, Math.floor(p * 7.999));
+    const glide = p <= 0.04 ? 0 : p >= 0.2 ? 1 : ease((p - 0.04) / 0.16);
+    figure.position.x = mobile() ? 0 : 3.05 * (1 - glide);
+    figure.position.y = mobile() ? 0.42 : 0.06;
+    figure.scale.setScalar(mobile() ? 0.54 : 0.66);
+    figure.rotation.y = 0.28 + Math.sin(p * Math.PI) * 0.34 + (fine ? state.mx * 0.08 : 0);
+    figure.rotation.x = 0.12 + Math.sin(p * Math.PI) * 0.14 + (fine ? state.my * 0.04 : 0);
+    figure.rotation.z = Math.sin(p * Math.PI * 0.5) * 0.08;
 
-    const verify = p >= 0.5 && p < 0.75 ? (p - 0.5) / 0.25 : p >= 0.75 ? 1 : 0;
-    const tilt = p < 0.75 ? 0 : ease((p - 0.75) / 0.25);
-    figure.rotation.z = tilt * (Math.PI / 2);
-    const sweep = Math.sin(p * Math.PI);
-    figure.rotation.y = 0.24 + sweep * 0.38 + (fine ? state.mx * 0.08 : 0);
-    figure.rotation.x = 0.08 + sweep * 0.16 + (fine ? state.my * 0.04 : 0);
-    const baseScale = mobile() ? 0.52 : 0.68;
-    figure.scale.setScalar(baseScale * (1 - tilt * 0.1));
-    const glide = p <= 0.04 ? 0 : p >= 0.22 ? 1 : ease((p - 0.04) / 0.18);
-    figure.position.x = mobile() ? 0 : 2.85 * (1 - glide);
-    figure.position.y = mobile() ? 0.45 : 0.28;
-    prism.rotation.y = t * 0.6;
-    gate.rotation.z = t * 0.35;
-    reticle.material.opacity = 0.15 + verify * 0.7;
-    prism.material.emissiveIntensity = 0.35 + verify * 0.8 + (separate < 0.05 ? 0.25 : 0);
-
-    shards.forEach((shard, i) => {
-      const orbit = t * 0.35 + i * 0.62;
-      const loose = new THREE.Vector3(Math.cos(orbit) * (1.7 + (i % 3) * 0.18), 1.15 + gap * 0.5 + Math.sin(orbit * 1.3) * 0.45, Math.sin(orbit) * 0.55);
-      pathPoint((i / shards.length) * Math.PI * 2, tmp);
-      const locked = tmp.clone().applyEuler(figure.rotation).add(figure.position);
-      const snap = 1 - separate;
-      shard.position.lerpVectors(loose, locked, snap);
-      shard.rotation.set(orbit, orbit * 0.4, 0);
-      shard.visible = p < 0.78;
+    segments.forEach((seg, i) => {
+      const on = i === active;
+      const done = i < active;
+      seg.body.material.color.set(on ? 0x2a3548 : done ? 0x1a2230 : 0x141b28);
+      seg.body.material.emissive.set(on ? 0x1a2744 : 0x000000);
+      seg.body.material.emissiveIntensity = on ? 0.35 : 0;
+      seg.core.material.emissiveIntensity = on ? 1.15 : done ? 0.45 : 0.12;
+      seg.core.material.opacity = on ? 1 : done ? 0.85 : 0.45;
+      seg.edge.material.opacity = on ? 0.85 : 0;
+      seg.edge.material.emissiveIntensity = on ? 0.7 : 0;
     });
 
-    pulses.forEach((pulse, i) => {
-      const u = (t * (0.18 + verify * 0.55) + i / pulses.length) % 1;
-      pathPoint(u * Math.PI * 2, tmp);
-      tmp.applyEuler(figure.rotation);
-      tmp.add(figure.position);
-      pulse.position.copy(tmp);
-      const crossing = Math.abs(tmp.y - figure.position.y) < 0.22 && Math.abs(tmp.x - figure.position.x) < 0.28;
-      pulse.material.emissiveIntensity = crossing && verify > 0.2 ? 1.2 : 0.35;
-      pulse.material.color.set(crossing && verify > 0.2 ? 0x7dffc2 : 0xa9e8d3);
-      pulse.visible = verify > 0.05;
-    });
+    const u = Math.min(0.999, Math.max(0.001, p));
+    pulse.position.copy(fullCurve.getPointAt(u));
+    pulse.scale.setScalar(1 + Math.sin(t * 4) * 0.08);
 
-    const orbit = tilt * 0.42;
-    const dist = (mobile() ? 10.8 : 9.8) + tilt * 0.15;
-    camera.position.set(Math.sin(orbit) * dist + (fine ? state.mx * 0.15 : 0), 0.08, Math.cos(orbit) * dist);
-    camera.lookAt(0, 0.02, 0);
+    const facet = active / 7;
+    const orbit = -0.42 + facet * 0.84;
+    const dist = mobile() ? 9.6 : 8.8;
+    camera.position.set(Math.sin(orbit) * dist + (fine ? state.mx * 0.18 : 0), 0.15 + Math.sin(facet * Math.PI) * 0.25, Math.cos(orbit) * dist);
+    camera.lookAt(figure.position.x * 0.15, figure.position.y * 0.2, 0);
 
-    const beat = Math.min(3, Math.floor(p * 4));
-    const readouts = [
-      `01 / 04 · SEPARATED · ${gap.toFixed(2)}m GAP`,
-      '02 / 04 · LOCKED · DX8 NEXUS',
-      '03 / 04 · VERIFYING · ANSWER KEY',
-      '04 / 04 · INFINITY · DATAXLR8',
-    ];
-    if (hudStage) hudStage.textContent = readouts[beat];
-    if (hudOffset) hudOffset.textContent = '';
-    chapters.forEach((el, i) => el.classList.toggle('on', i === beat));
+    const step = STEPS[active];
+    if (hudStage) hudStage.textContent = `${step[0]} / 08`;
+    dots.forEach((dot, i) => dot.classList.toggle('on', i <= active));
+    chapters.forEach((el, i) => el.classList.toggle('on', i === active));
 
     if (state.visible) renderer.render(scene, camera);
     requestAnimationFrame(tick);
